@@ -109,7 +109,7 @@ kills.
 
 **Fix:** budget memory **before** loading. Add up model weights + KV cache + other containers +
 ~10 GiB for the OS, and stop whatever doesn't fit. Free calculator for the sums:
-[llm-calc](https://slashmantools.us/llm-calc/) (has a DGX Spark preset). Give every container
+[llm-calc](https://slashmantools.us/llm-calc/). Give every container
 a hard limit (e.g. `--memory 110g`) so it fails cleanly instead of taking a neighbour down with it.
 
 ## 7. `EngineCore` fatal error / illegal memory access under concurrency
