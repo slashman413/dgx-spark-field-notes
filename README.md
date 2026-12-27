@@ -17,6 +17,8 @@ worked. Versions are listed per note. GB10 software moves fast, so check the dat
 | 6 | [The OOM killer takes out the wrong process](#6-an-oom-kills-a-random-process-not-the-model-you-just-started) | any |
 | 7 | [`EngineCore encountered a fatal error` / `illegal memory access` with 2+ requests](#7-enginecore-fatal-error-illegal-memory-access-under-concurrency) | vLLM |
 | 8 | [Box reboots itself while loading a model](#8-the-box-reboots-itself-during-model-load) | any |
+| 9 | [Ollama 8-concurrent throughput is no faster than 1 stream (`OLLAMA_NUM_PARALLEL`)](#9-ollama-8-concurrent-throughput-is-no-faster-than-a-single-stream) | Ollama |
+| 10 | [Qwen3-4B throughput on GB10: vLLM vs llama.cpp vs Ollama](#10-qwen3-4b-on-gb10-vllm-vs-llamacpp-vs-ollama) | vLLM / llama.cpp / Ollama |
 
 ---
 
@@ -144,6 +146,57 @@ weight load as a hang. Reading 20+ GB of weights spikes the load average and dri
 toward zero, even though the page cache can be reclaimed.
 
 **Fix:** disable the watchdog's software checks and keep only the hardware keepalive.
+
+## 9. Ollama 8-concurrent throughput is no faster than a single stream
+
+**Symptom:** sending 8 concurrent requests to Ollama on GB10 produces aggregate throughput no
+better than a single stream, and time-to-first-token climbs into double-digit seconds.
+
+Measured on Qwen3-4B (`Q4_K_M`, 512 prompt / 256 completion tokens, 5 measured runs after 3 warmups):
+
+- **`OLLAMA_NUM_PARALLEL` unset (default):** `63.9` tok/s single-stream decode, `61.8` tok/s
+  aggregate at 8 concurrent requests, and `14628` ms median TTFT at 8 concurrent (`164` ms at 1).
+- **`OLLAMA_NUM_PARALLEL=8`:** `65.0` tok/s single-stream decode, `321.6` tok/s aggregate at 8
+  concurrent requests, and `1026` ms median TTFT at 8 concurrent (`171` ms at 1).
+
+**Cause:** without `OLLAMA_NUM_PARALLEL` explicitly set, Ollama serializes concurrent requests
+behind a single slot on this setup instead of batching them across parallel slots.
+
+**Fix:** set `OLLAMA_NUM_PARALLEL=8` before starting `ollama serve`:
+
+```bash
+export OLLAMA_NUM_PARALLEL=8
+ollama serve
+```
+
+If Ollama runs under systemd, add a drop-in with `systemctl edit ollama`:
+
+```ini
+[Service]
+Environment="OLLAMA_NUM_PARALLEL=8"
+```
+
+Full breakdown: [Ollama `OLLAMA_NUM_PARALLEL` on GB10](https://slashmantools.us/blog/ollama-gb10-num-parallel/).
+
+## 10. Qwen3-4B on GB10: vLLM vs llama.cpp vs Ollama
+
+Measured on one GB10 (Qwen3-4B, 512 prompt tokens, 256 completion tokens, 3 warmup runs, 5 measured runs, 0 runs overlapping production traffic):
+
+| Engine | Quant | Single-stream decode (tok/s) | 8-concurrent aggregate (tok/s) | TTFT c1 / c8 (ms) | Memory |
+|---|---|---:|---:|---:|---|
+| vLLM | BF16 | 21.4 | 181.4 | 92 / 521 | not measured |
+| vLLM | AWQ | 66.4 | 386.5 | 98 / 509 | not measured |
+| llama.cpp (llama-server) | BF16 | 28.2 | 164.5 | 116 / 721 | not measured |
+| Ollama | BF16 | 28.2 | 156.8 | 153 / 1131 | not measured |
+| llama.cpp (llama-server) | Q8_0 | 48.7 | 264.9 | 118 / 647 | not measured |
+| Ollama | Q8_0 | 48.2 | 251.4 | 154 / 1017 | not measured |
+| llama.cpp (llama-server) | Q4_K_M | 65.9 | 342.8 | 125 / 743 | not measured |
+| Ollama | Q4_K_M | 65.0 | 321.6 | 171 / 1026 | not measured |
+| Ollama (OLLAMA_NUM_PARALLEL unset) | Q4_K_M | 63.9 | 61.8 | 164 / 14628 | not measured |
+
+Source: `static/gb10-measurements/2026-12-27/results.csv` (measured 2026-12-27, site repo commit `1319a08322bb6730782fae682e4b21ed0ef56d38`).
+
+Full write-ups: [Ollama vs vLLM on DGX Spark (GB10)](https://slashmantools.us/blog/dgx-spark-ollama-vs-vllm/) and the [DGX Spark self-hosting guide (繁體中文)](https://slashmantools.us/zh-tw/blog/self-hosting-llm-dgx-spark-complete-guide/).
 
 ---
 
