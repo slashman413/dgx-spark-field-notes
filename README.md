@@ -19,6 +19,7 @@ worked. Versions are listed per note. GB10 software moves fast, so check the dat
 | 8 | [Box reboots itself while loading a model](#8-the-box-reboots-itself-during-model-load) | any |
 | 9 | [Ollama 8-concurrent throughput is no faster than 1 stream (`OLLAMA_NUM_PARALLEL`)](#9-ollama-8-concurrent-throughput-is-no-faster-than-a-single-stream) | Ollama |
 | 10 | [Qwen3-4B throughput on GB10: vLLM vs llama.cpp vs Ollama](#10-qwen3-4b-on-gb10-vllm-vs-llamacpp-vs-ollama) | vLLM / llama.cpp / Ollama |
+| 11 | [Qwen4-35B-A3B on one DGX Spark (GB10): SGLang vs Basalt](qwen4-35b-a3b/README.md) | SGLang / Basalt |
 
 ---
 
@@ -224,7 +225,7 @@ vLLM's memory figure mostly reflects its preallocated KV-cache reservation (`gpu
 
 Source: [raw measurement data (`results.csv`)](https://slashmantools.us/gb10-measurements/2026-12-27/results.csv) and sibling `*.log.txt` files (measured 2026-12-27, site repo commit `1319a08322bb6730782fae682e4b21ed0ef56d38`).
 
-Full write-ups: [Ollama vs vLLM on DGX Spark (GB10)](https://slashmantools.us/blog/dgx-spark-ollama-vs-vllm/), the [DGX Spark 128 GB model sizing guide](https://slashmantools.us/blog/dgx-spark-which-llms-fit-128gb/), and the [DGX Spark self-hosting guide (繁體中文)](https://slashmantools.us/zh-tw/blog/self-hosting-llm-dgx-spark-complete-guide/).
+Full write-ups: [Ollama vs vLLM on DGX Spark (GB10)](https://slashmantools.us/blog/dgx-spark-ollama-vs-vllm/), the [DGX Spark 128 GB model sizing guide](https://slashmantools.us/blog/dgx-spark-which-llms-fit-128gb/), and the [DGX Spark self-hosting guide (繁體中文)](https://slashmantools.us/zh-tw/blog/self-hosting-llm-dgx-spark-complete-guide/). For a larger MoE model benchmarked on the same GB10 (262K context, 1–5 streams), see [Qwen4-35B-A3B on one DGX Spark (GB10): SGLang vs Basalt](qwen4-35b-a3b/README.md).
 
 ---
 

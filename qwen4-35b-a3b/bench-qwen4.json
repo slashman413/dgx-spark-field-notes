@@ -1,0 +1,188 @@
+{
+ "model": "qwen4-35b-a3b",
+ "base": "http://127.0.0.1:8001/v1",
+ "max_tokens": 512,
+ "results": [
+  {
+   "kind": "code",
+   "thinking": false,
+   "conc": 1,
+   "per_req_tps_median": 62.96255755280217,
+   "agg_tps_median": 61.47151498510904,
+   "ttft_median": 0.2171943187713623,
+   "ok": true,
+   "reps": 3
+  },
+  {
+   "kind": "code",
+   "thinking": false,
+   "conc": 2,
+   "per_req_tps_median": 56.76063744047411,
+   "agg_tps_median": 105.36784947046671,
+   "ttft_median": 0.24643254280090332,
+   "ok": true,
+   "reps": 3
+  },
+  {
+   "kind": "code",
+   "thinking": false,
+   "conc": 3,
+   "per_req_tps_median": 54.726133034428415,
+   "agg_tps_median": 152.3648047746775,
+   "ttft_median": 0.259407917658488,
+   "ok": true,
+   "reps": 3
+  },
+  {
+   "kind": "code",
+   "thinking": false,
+   "conc": 4,
+   "per_req_tps_median": 46.76639851717618,
+   "agg_tps_median": 174.35394302617786,
+   "ttft_median": 0.2821415662765503,
+   "ok": true,
+   "reps": 3
+  },
+  {
+   "kind": "code",
+   "thinking": false,
+   "conc": 5,
+   "per_req_tps_median": 51.21919924755996,
+   "agg_tps_median": 148.46792640420307,
+   "ttft_median": 2.1307442665100096,
+   "ok": true,
+   "reps": 3
+  },
+  {
+   "kind": "prose",
+   "thinking": false,
+   "conc": 1,
+   "per_req_tps_median": 28.63120918307486,
+   "agg_tps_median": 28.25361352325204,
+   "ttft_median": 0.21939396858215332,
+   "ok": true,
+   "reps": 3
+  },
+  {
+   "kind": "prose",
+   "thinking": false,
+   "conc": 2,
+   "per_req_tps_median": 28.10239807077001,
+   "agg_tps_median": 54.50538255220815,
+   "ttft_median": 0.3496173620223999,
+   "ok": true,
+   "reps": 3
+  },
+  {
+   "kind": "prose",
+   "thinking": false,
+   "conc": 3,
+   "per_req_tps_median": 29.931225000598502,
+   "agg_tps_median": 86.61478869406841,
+   "ttft_median": 0.21927690505981445,
+   "ok": true,
+   "reps": 3
+  },
+  {
+   "kind": "prose",
+   "thinking": false,
+   "conc": 4,
+   "per_req_tps_median": 27.235488258560324,
+   "agg_tps_median": 105.90926268874448,
+   "ttft_median": 0.21327561140060425,
+   "ok": true,
+   "reps": 3
+  },
+  {
+   "kind": "prose",
+   "thinking": false,
+   "conc": 5,
+   "per_req_tps_median": 24.50654139923449,
+   "agg_tps_median": 117.07835024635435,
+   "ttft_median": 0.26314659118652345,
+   "ok": true,
+   "reps": 3
+  },
+  {
+   "kind": "zh",
+   "thinking": false,
+   "conc": 1,
+   "per_req_tps_median": 32.50330143768945,
+   "agg_tps_median": 32.321149845212496,
+   "ttft_median": 0.1188662052154541,
+   "ok": true,
+   "reps": 3
+  },
+  {
+   "kind": "zh",
+   "thinking": false,
+   "conc": 2,
+   "per_req_tps_median": 27.111676521478596,
+   "agg_tps_median": 53.500190957898134,
+   "ttft_median": 0.1752307415008545,
+   "ok": true,
+   "reps": 3
+  },
+  {
+   "kind": "zh",
+   "thinking": false,
+   "conc": 3,
+   "per_req_tps_median": 24.747093819823988,
+   "agg_tps_median": 72.95627443799007,
+   "ttft_median": 0.1916812260945638,
+   "ok": true,
+   "reps": 3
+  },
+  {
+   "kind": "zh",
+   "thinking": false,
+   "conc": 4,
+   "per_req_tps_median": 22.92248427226729,
+   "agg_tps_median": 89.79059181858274,
+   "ttft_median": 0.22988885641098022,
+   "ok": true,
+   "reps": 3
+  },
+  {
+   "kind": "zh",
+   "thinking": false,
+   "conc": 5,
+   "per_req_tps_median": 21.04652798831926,
+   "agg_tps_median": 100.55498382763871,
+   "ttft_median": 0.2260831832885742,
+   "ok": true,
+   "reps": 3
+  },
+  {
+   "kind": "code",
+   "thinking": true,
+   "conc": 1,
+   "per_req_tps_median": 63.98324038556952,
+   "agg_tps_median": 63.13939110935917,
+   "ttft_median": 0.12206816673278809,
+   "ok": true,
+   "reps": 3
+  },
+  {
+   "kind": "prose",
+   "thinking": true,
+   "conc": 1,
+   "per_req_tps_median": 39.927963953958525,
+   "agg_tps_median": 39.630464612097015,
+   "ttft_median": 0.12538838386535645,
+   "ok": true,
+   "reps": 3
+  },
+  {
+   "kind": "zh",
+   "thinking": true,
+   "conc": 1,
+   "per_req_tps_median": 61.110303405768015,
+   "agg_tps_median": 60.3572916927526,
+   "ttft_median": 0.11931014060974121,
+   "ok": true,
+   "reps": 3
+  }
+ ],
+ "at": "2026-12-25T06:37:39+0800"
+}
