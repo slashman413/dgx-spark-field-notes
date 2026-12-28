@@ -24,16 +24,30 @@ worked. Versions are listed per note. GB10 software moves fast, so check the dat
 
 ## 1. `nvidia-smi` shows no memory usage
 
-**Symptom:** `nvidia-smi` shows GPU utilization but no meaningful memory numbers, so you can't
-tell how much room is left for another model.
+**Symptom:** `nvidia-smi` shows `Not Supported` in the GPU `Memory-Usage` column, and querying
+device framebuffer memory returns `[N/A]`, so you can't tell from the GPU header how much room
+is left for another model (even though the `Processes` table still reports per-process GPU
+memory usage in `MiB`, as used in notes 9 and 10):
 
-**Cause:** GB10 has no separate VRAM. CPU and GPU share a single LPDDR5X pool, and `nvidia-smi`
-cannot report usage for it.
+```text
+$ nvidia-smi
+|   0  NVIDIA GB10                    On  |   0000000F:01:00.0 Off |                  N/A |
+| N/A   33C    P0              9W /  N/A  | Not Supported          |      0%      Default |
 
-**Fix:** use the OS view of the pool:
+$ nvidia-smi --query-gpu=memory.total,memory.used --format=csv
+memory.total [MiB], memory.used [MiB]
+[N/A], [N/A]
+```
+
+**Cause:** GB10 has no separate VRAM. CPU and GPU share a single unified LPDDR5X memory pool,
+so `nvidia-smi` does not report a dedicated framebuffer total or used figure the way discrete
+GPUs do—only per-process allocations in the `Processes` table.
+
+**Fix:** read total and available memory from system tools such as `free` or `/proc/meminfo`:
 
 ```bash
 free -h                      # "available" is your real headroom
+grep -E 'MemTotal|MemAvailable' /proc/meminfo
 watch -n2 'free -h; docker stats --no-stream --format "{{.Name}} {{.MemUsage}}"'
 ```
 
@@ -152,7 +166,7 @@ toward zero, even though the page cache can be reclaimed.
 **Symptom:** sending 8 concurrent requests to Ollama on GB10 produces aggregate throughput no
 better than a single stream, and time-to-first-token climbs into double-digit seconds.
 
-Measured on Qwen3-4B (`Q4_K_M`, 512 prompt / 256 completion tokens, 5 measured runs after 3 warmups):
+Measured on Qwen3-4B (`Q4_K_M`, 512 prompt / 256 completion tokens, 5 measured runs after 3 warmups; both Ollama runs were measured with `OLLAMA_CONTEXT_LENGTH=4096`):
 
 - **`OLLAMA_NUM_PARALLEL` unset (default):** `63.9` tok/s single-stream decode, `61.8` tok/s
   aggregate at 8 concurrent requests, `14628` ms median TTFT at 8 concurrent (`164` ms at 1), and
@@ -167,10 +181,11 @@ Raising `OLLAMA_NUM_PARALLEL` to 8 parallel slots increased Ollama memory from 3
 **Cause:** without `OLLAMA_NUM_PARALLEL` explicitly set, Ollama serializes concurrent requests
 behind a single slot on this setup instead of batching them across parallel slots.
 
-**Fix:** set `OLLAMA_NUM_PARALLEL=8` before starting `ollama serve`:
+**Fix:** set `OLLAMA_NUM_PARALLEL=8` and `OLLAMA_CONTEXT_LENGTH=4096` before starting `ollama serve`:
 
 ```bash
 export OLLAMA_NUM_PARALLEL=8
+export OLLAMA_CONTEXT_LENGTH=4096
 ollama serve
 ```
 
@@ -179,7 +194,10 @@ If Ollama runs under systemd, add a drop-in with `systemctl edit ollama`:
 ```ini
 [Service]
 Environment="OLLAMA_NUM_PARALLEL=8"
+Environment="OLLAMA_CONTEXT_LENGTH=4096"
 ```
+
+**Versions (2026-12-27):** Driver `580.173.02` · CUDA `13.0` (`V13.0.88`) · Ollama `0.40.25` (snap rev 149; bundled llama-server build `22089e2be`) · llama.cpp `b13655` (`d7d27617a2f5446e45b6909e184168eed7f8b34e`, comparison baseline) · vLLM `0.35.0+5f81e324.dev` (`nvcr.io/nvidia/vllm:26.12-py3`, comparison baseline) · Model/quant: `Qwen/Qwen3-4B-GGUF` (`Qwen3-4B-Q4_K_M.gguf`).
 
 Full breakdown: [Ollama `OLLAMA_NUM_PARALLEL` on GB10](https://slashmantools.us/blog/ollama-gb10-num-parallel/)
 and [raw measurement data (`results.csv`)](https://slashmantools.us/gb10-measurements/2026-12-27/results.csv).
@@ -201,6 +219,8 @@ Measured on one GB10 (Qwen3-4B, 512 prompt tokens, 256 completion tokens, 3 warm
 | Ollama (OLLAMA_NUM_PARALLEL unset) | Q4_K_M | 63.9 | 61.8 | 164 / 14628 | 3,229 MiB |
 
 vLLM's memory figure mostly reflects its preallocated KV-cache reservation (`gpu_memory_utilization=0.25`), not the model's true working set.
+
+**Versions (2026-12-27):** Driver `580.173.02` · CUDA `13.0` (`V13.0.88`) · vLLM `0.35.0+5f81e324.dev` (`nvcr.io/nvidia/vllm:26.12-py3`) · llama.cpp `b13655` (`commit d7d27617a2f5446e45b6909e184168eed7f8b34e`, `CMAKE_CUDA_ARCHITECTURES=121`) · Ollama `0.40.25` (snap rev 149; bundled llama-server build `22089e2be`) · Models/quants: `Qwen/Qwen3-4B` (`BF16` safetensors, `Qwen3-4B-BF16.gguf`, `Qwen3-4B-Q8_0.gguf`), `Qwen/Qwen3-4B-GGUF` (`Qwen3-4B-Q4_K_M.gguf`), `Qwen/Qwen3-4B-AWQ` (`rev 74d4bd2bd4bff9cafc9345221320bffb08b406a3`, 4-bit AWQ).
 
 Source: [raw measurement data (`results.csv`)](https://slashmantools.us/gb10-measurements/2026-12-27/results.csv) and sibling `*.log.txt` files (measured 2026-12-27, site repo commit `1319a08322bb6730782fae682e4b21ed0ef56d38`).
 
