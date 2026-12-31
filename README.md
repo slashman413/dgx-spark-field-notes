@@ -140,11 +140,42 @@ torch.AcceleratorError: CUDA error: an illegal memory access was encountered
 
 The scheduler dump shows ≥2 running requests and `scheduled_spec_decode_tokens`.
 
-**Cause:** MTP speculative decoding + concurrent requests hits a kernel bug. Long single-stream
-outputs crash too (see vLLM #40756).
+**Cause:** MTP speculative decoding + concurrent requests hit an illegal memory access on this version.
+Long single-stream outputs crashed too (see [vLLM #40756](https://github.com/vllm-project/vllm/issues/40756)).
 
-**Fix:** remove `--speculative-config` and use batching instead. At `--max-num-seqs 4` we measured
+**Fix on v0.25:** remove `--speculative-config` and use batching instead. At `--max-num-seqs 4` we measured
 **45.7 tok/s aggregate** against 14 tok/s for single-stream MTP, without the crashes.
+
+### Retest on a newer nightly (2027-01-01): no crash
+
+MTP ran for about 30 minutes at `num_speculative_tokens` 3 and again at 5, with 4 concurrent requests,
+and did not crash. Each request had about 26k input tokens and 3,000 output tokens, which passes the
+~26k total / 1,200 output point where the issue reports the crash.
+
+| `num_speculative_tokens` | Output tok/s, all streams | Decode tok/s per stream (median) | Draft acceptance | Peak engine memory | Lowest MemAvailable | Requests ok / failed | Outcome |
+|---:|---:|---:|---:|---:|---:|---:|---|
+| 3 | 109.7 | 29.6 | 42.4% | 38,996 MiB | 21.4 GiB | 68 / 0 | [clean](logs/vllm-40756-2027-01-01/k3/) |
+| 5 | 90.0 | 23.9 | 26.1% | 41,608 MiB | 18.6 GiB | 56 / 0 | [clean](logs/vllm-40756-2027-01-01/k5/) |
+
+**What this does not show:** vLLM picked its Triton attention backend for this model, not FlashInfer.
+Reports in the issue trace the crash to a FlashInfer buffer race, fixed in
+[#64165](https://github.com/vllm-project/vllm/pull/64165). This run never used that code, so it says
+nothing about whether the fix works. It is also a different model and vLLM version from the crash
+above, and one 30-minute run per setting would miss a crash that takes days to appear.
+
+- **Image:** `vllm/vllm-openai@sha256:4d78546766722235b0869b5e0132bd6e9a8dc5f2ee4469e7af2857a392fa5b20`
+  (nightly, vLLM `0.36.0rc1.dev1215+gc314ea5e6`)
+- **Model:** `Mohammed-nabulsi/Qwen4-35B-A3B-AWQ-W4A16`, revision `b1b8a6f06c929b5c54a3ff3054a72bfb04b782ef`
+- **Attention backend** (from the startup log): `QWEN4_EXP_QSA_TRITON [kv_cache=fp8]` for the full-attention
+  and MTP layers, `GDN_ATTN` for the 30 linear-attention layers
+- **Flags:** `--gpu-memory-utilization 0.33 --max-model-len 32768 --max-num-seqs 16 --kv-cache-dtype fp8
+  --engram-config '{"disk_offload":true}' --language-model-only --disable-flashinfer-autotune --trust-remote-code
+  --speculative-config '{"method":"mtp","num_speculative_tokens":3}'` (then 5)
+- **Load:** temperature 0, `ignore_eos`, 31 minutes per setting including the final requests. Output tok/s includes prefill time.
+- **Watchdog:** set to stop the server if MemAvailable fell below 8 GiB, checked every 5 s. It never fired.
+- **Swap:** other services shared the machine. Free swap fell to 1.87 GiB of 16 at k=3 and 0.02 GiB at k=5, which may
+  have slowed the k=5 run.
+- **Logs and scripts:** [logs/vllm-40756-2027-01-01/](logs/vllm-40756-2027-01-01/)
 
 ## 8. The box reboots itself during model load
 

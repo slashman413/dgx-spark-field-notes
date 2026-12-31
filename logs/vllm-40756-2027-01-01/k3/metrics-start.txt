@@ -1,0 +1,7 @@
+vllm:num_preemptions_total{model_name="qwen4-35b-a3b",engine="0"} 0
+vllm:spec_decode_num_drafts_total{model_name="qwen4-35b-a3b",engine="0"} 0
+vllm:spec_decode_num_draft_tokens_total{model_name="qwen4-35b-a3b",engine="0"} 0
+vllm:spec_decode_num_accepted_tokens_total{model_name="qwen4-35b-a3b",engine="0"} 0
+vllm:spec_decode_num_verified_tokens_total{model_name="qwen4-35b-a3b",engine="0"} 0
+vllm:prompt_tokens_total{model_name="qwen4-35b-a3b",engine="0"} 0
+vllm:generation_tokens_total{model_name="qwen4-35b-a3b",engine="0"} 0

@@ -1,0 +1,30 @@
+### [2026-12-31T19:00:50Z] image: vllm/vllm-openai@sha256:4d78546766722235b0869b5e0132bd6e9a8dc5f2ee4469e7af2857a392fa5b20
+### [2026-12-31T19:00:50Z] model: Mohammed-nabulsi/Qwen4-35B-A3B-AWQ-W4A16 revision b1b8a6f06c929b5c54a3ff3054a72bfb04b782ef
+### [2026-12-31T19:00:50Z] server args: /models/Qwen4-35B-A3B-AWQ-W4A16 --served-model-name qwen4-35b-a3b --trust-remote-code --language-model-only --disable-flashinfer-autotune --gpu-memory-utilization 0.33 --max-model-len 32768 --max-num-seqs 16 --host 0.0.0.0 --port 8000 --engram-config {"disk_offload":true} --kv-cache-dtype fp8 --speculative-config {"method":"mtp","num_speculative_tokens":5}
+### [2026-12-31T19:00:50Z] load: 4 workers, 23500 filler words, max_tokens 3000, temperature 0, ignore_eos, no new requests after 1800s
+Linux 7.0.0-1028-nvidia aarch64
+NVIDIA GB10, 580.196.11
+               total        used        free      shared  buff/cache   available
+Mem:          124541       60605       46085        2546       21657       63936
+Swap:          16383       12010        4373
+5898c6bf1de8fa69346f96168131c01ff8f85e668c1a0460253b4155527f6940
+### [2026-12-31T19:03:37Z] health ok after 167s
+(MainProcess pid=1) INFO 12-31 19:01:04 [startup.py:38]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.36.0rc1.dev1215+gc314ea5e6
+(EngineCore pid=226) INFO 12-31 19:01:33 [utils.py:493] Backends selected for Qwen4ExpForConditionalGeneration (/models/Qwen4-35B-A3B-AWQ-W4A16):
+(EngineCore pid=226) INFO 12-31 19:01:33 [utils.py:493]   attention |    30 | GDN_ATTN                            | language_model.model.layers.[0-38 (30)].linear_attn
+(EngineCore pid=226) INFO 12-31 19:01:33 [utils.py:493]   attention |     1 | PLE_SHORT_CONV_ATTN                 | language_model.model.layers.[1].ple
+(EngineCore pid=226) INFO 12-31 19:01:33 [utils.py:493]   attention |    10 | QWEN4_EXP_QSA_TRITON [kv_cache=fp8] | language_model.model.layers.[3-39 (10)].self_attn
+(EngineCore pid=226) INFO 12-31 19:01:33 [utils.py:493]   attention |    20 | QWEN4_EXP_QSA_INDEXER               | language_model.model.layers.[3-39 (10)].self_attn.indexer.{raw_key_cache,compressed_key_cache}
+(EngineCore pid=226) INFO 12-31 19:01:36 [utils.py:493] Backends selected for Qwen4ExpMTP (/models/Qwen4-35B-A3B-AWQ-W4A16):
+(EngineCore pid=226) INFO 12-31 19:01:36 [utils.py:493]   attention |     1 | QWEN4_EXP_QSA_TRITON [kv_cache=fp8] | model.layers.[0].self_attn
+(EngineCore pid=226) INFO 12-31 19:01:36 [utils.py:493]   attention |     2 | QWEN4_EXP_QSA_INDEXER               | model.layers.[0].self_attn.indexer.{raw_key_cache,compressed_key_cache}
+(EngineCore pid=226) INFO 12-31 19:03:35 [gpu_worker.py:1348] Free memory on device (59.46/121.62 GiB) on startup. Desired GPU memory utilization is (0.33, 40.14 GiB). Actual usage is 24.83 GiB for consumed memory (weights + non-torch), 0.63 GiB for peak activation, and 0.91 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=14627878298` (13.62 GiB) to fit into requested memory, or `--kv-cache-memory=35382003712` (32.95 GiB) to fully utilize gpu memory. Current kv cache memory in use is 14.68 GiB.
+(EngineCore pid=226) INFO 12-31 19:03:35 [kv_cache_utils.py:1323] GPU KV cache size: 404,584 tokens, Maximum concurrency for 32,768 tokens per request: 12.35x
+### [2026-12-31T19:03:37Z] LOAD START
+### [2026-12-31T19:34:43Z] LOAD END after 1866s; requests completed: 56; failed: 0
+### [2026-12-31T19:34:43Z] container state before stop: status=running exit=0 oomkilled=false finished=0001-01-01T00:00:00Z
+### [2026-12-31T19:34:51Z] container state after stop: exit=0
+### [2026-12-31T19:34:56Z] OUTCOME: clean
+               total        used        free      shared  buff/cache   available
+Mem:          124541       58641       51528        2537       18027       65900
+Swap:          16383       13694        2689

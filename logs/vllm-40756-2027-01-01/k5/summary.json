@@ -1,0 +1,35 @@
+{
+ "run": "k5",
+ "outcome": "clean",
+ "load_s": 1866,
+ "completed": 56,
+ "failed": 0,
+ "prompt_tokens_min_max": [
+  25722,
+  25915
+ ],
+ "completion_tokens": [
+  3000
+ ],
+ "decode_tok_s_per_stream_median": 23.92,
+ "ttft_ms_median": 6708.549999999999,
+ "generation_tokens": 168000.0,
+ "aggregate_output_tok_s": 90.03,
+ "drafts": 72872.0,
+ "draft_tokens": 364360.0,
+ "accepted_tokens": 95134.0,
+ "acceptance_pct": 26.1,
+ "acceptance_15s_window_min_max_pct": [
+  22.1,
+  35.6
+ ],
+ "preemptions": 0.0,
+ "peak_engine_mib": 41608,
+ "min_mem_available_gib": 18.61,
+ "min_swap_free_gib": 0.02,
+ "mem_samples": 400,
+ "container": [
+  "container state before stop: status=running exit=0 oomkilled=false finished=0001-01-01T00:00:00Z",
+  "container state after stop: exit=0"
+ ]
+}
