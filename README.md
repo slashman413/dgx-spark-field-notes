@@ -159,8 +159,8 @@ and did not crash. Each request had about 26k input tokens and 3,000 output toke
 
 **What this does not show:** vLLM picked its Triton attention backend for this model, not FlashInfer.
 Reports in the issue trace the crash to a FlashInfer buffer race, fixed in
-[#64165](https://github.com/vllm-project/vllm/pull/64165). This run never used that code, so it says
-nothing about whether the fix works. It is also a different model and vLLM version from the crash
+[#64165](https://github.com/vllm-project/vllm/pull/64165). FlashInfer was only used for other kernels here
+(GDN prefill, the MTP layer's MoE, sampling), so this run doesn't tell us whether the fix works. It is also a different model and vLLM version from the crash
 above, and one 30-minute run per setting would miss a crash that takes days to appear.
 
 - **Image:** `vllm/vllm-openai@sha256:4d78546766722235b0869b5e0132bd6e9a8dc5f2ee4469e7af2857a392fa5b20`
