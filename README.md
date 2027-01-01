@@ -65,20 +65,21 @@ ValueError: ... no GPU memory for the KV cache under --mem-fraction-static=0.75,
 
 This happens even though you just ran `docker stop` on the vLLM container that was holding memory.
 
-**Cause:** this is memory contention, not an OOM. The vLLM container has a docker **restart policy**.
-`docker stop` frees the memory, docker restarts the container a few seconds later, and vLLM grabs
-the pool back while SGLang is still loading weights.
+**Cause: under review.** An earlier version of this note blamed Docker's restart policy. That was
+wrong: Docker does not restart a container you stopped with `docker stop` until the Docker daemon
+itself restarts. The error does mean that something held the memory when SGLang sized its KV cache,
+but we have not yet reproduced what it was.
 
-**Fix:** turn off the restart policy before you stop the container, and turn it back on after:
+**Before you start the second engine:**
 
 ```bash
-docker update --restart=no <vllm-container>
-docker stop <vllm-container> <other-heavy-containers>
-# ... boot the other engine ...
-docker update --restart=unless-stopped <vllm-container>   # when you swap back
+docker ps                                 # is the first container running again?
+systemctl list-units --type=service | grep -iE 'vllm|sglang'   # does a unit own it?
+grep MemAvailable /proc/meminfo           # has the memory come back?
 ```
 
-Systemd units with `Restart=always` cause the same problem. Stop the *unit*, not just the process.
+If a systemd unit with `Restart=always` or a watchdog script owns the container, stop that first.
+Start the second engine only after `MemAvailable` has recovered.
 
 ## 3. One CPU core at 100% while SGLang is idle
 
